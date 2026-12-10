@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
+using Supabase.Extensions.DependencyInjection;
 
 // Dot decimal separator and ISO dates everywhere, regardless of the server's locale.
 CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
@@ -37,6 +38,14 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 });
 
 builder.Services.AddSingleton<UploadPaths>();
+
+// Register Supabase client if Url and Key are configured.
+var supabaseUrl = builder.Configuration["Supabase:Url"];
+var supabaseKey = builder.Configuration["Supabase:Key"];
+if (!string.IsNullOrWhiteSpace(supabaseUrl) && !string.IsNullOrWhiteSpace(supabaseKey))
+{
+    builder.Services.AddSupabase(supabaseUrl, supabaseKey);
+}
 
 // Cookie login with Admin / Cashier roles.
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
