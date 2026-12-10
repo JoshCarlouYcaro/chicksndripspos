@@ -1,0 +1,40 @@
+@model LoginViewModel
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <partial name="_Head" />
+    <title>Sign in - Chicks N' Drip</title>
+</head>
+<body class="login-page">
+    <div class="login-wrap">
+        <img class="login-logo" src="~/images/logo.png" alt="Chicks N' Drip" />
+        <div class="login-card">
+            <h1>Sign in</h1>
+            <p class="muted">Use your Admin or Cashier account.</p>
+            <form asp-controller="Account" asp-action="Login" asp-route-returnUrl="@(ViewBag.ReturnUrl as string)" method="post" autocomplete="off">
+                <div asp-validation-summary="ModelOnly" class="alert danger"></div>
+                <div class="field">
+                    <label asp-for="Username">Username</label>
+                    <div class="input-icon">
+                        <span class="material-symbols-outlined">person</span>
+                        <input asp-for="Username" class="input" autofocus autocapitalize="none" autocorrect="off" />
+                    </div>
+                    <span asp-validation-for="Username" class="field-error"></span>
+                </div>
+                <div class="field">
+                    <label asp-for="Password">Password</label>
+                    <div class="input-icon">
+                        <span class="material-symbols-outlined">lock</span>
+                        <input asp-for="Password" class="input" />
+                    </div>
+                    <span asp-validation-for="Password" class="field-error"></span>
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg btn-block"><span class="material-symbols-outlined">login</span>Sign in</button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

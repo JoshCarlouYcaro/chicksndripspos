@@ -1,0 +1,129 @@
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <partial name="_Head" />
+    <title>POS - Chicks N' Drip</title>
+</head>
+<body class="pos">
+    @Html.AntiForgeryToken()
+    <header class="pos-header">
+        <div class="brand">
+            <img class="pos-logo" src="~/images/logo.png" alt="Chicks N' Drip" />
+            <div><strong>Chicks N' Drip</strong><small>Point of sale</small></div>
+        </div>
+        <div class="pos-user">
+            <span class="who"><span class="material-symbols-outlined">person</span>@User.Identity.Name</span>
+            @if (User.IsInRole("Admin"))
+            {
+                <a class="btn btn-sm btn-dark" asp-controller="Admin" asp-action="Dashboard" aria-label="Admin"><span class="material-symbols-outlined">dashboard</span><span class="btn-label">Admin</span></a>
+            }
+            <form asp-controller="Account" asp-action="Logout" method="post" class="inline">
+                <button type="submit" class="btn btn-sm btn-dark" aria-label="Sign out"><span class="material-symbols-outlined">logout</span><span class="btn-label">Sign out</span></button>
+            </form>
+        </div>
+    </header>
+
+    <div class="pos-main">
+        <section class="menu-panel">
+            <div id="tabs" class="tabs"></div>
+            <div id="grid" class="grid"></div>
+        </section>
+
+        <aside class="cart-panel" id="cartPanel">
+            <div class="cart-head">
+                <h2>Current order</h2>
+                <div class="cart-head-actions">
+                    <button type="button" id="clearBtn" class="btn btn-sm"><span class="material-symbols-outlined">delete_sweep</span>Clear</button>
+                    <button type="button" id="cartClose" class="btn btn-sm btn-dark cart-close"><span class="material-symbols-outlined">keyboard_arrow_down</span>Menu</button>
+                </div>
+            </div>
+            <div class="seg" id="typeSeg">
+                <button type="button" data-type="Dine-In" class="active"><span class="material-symbols-outlined">restaurant</span>Dine-In</button>
+                <button type="button" data-type="Take-Out"><span class="material-symbols-outlined">takeout_dining</span>Take-Out</button>
+            </div>
+            <div id="cartLines" class="cart-lines"></div>
+            <div class="cart-foot">
+                <div class="row"><span>Subtotal</span><b id="tSub">&#8369;0.00</b></div>
+                <div class="row">
+                    <span>Discount</span>
+                    <select id="disc" class="input input-sm">
+                        <option value="None">None</option>
+                        <option value="PWD">PWD (20%)</option>
+                        <option value="Senior">Senior (20%)</option>
+                    </select>
+                    <b id="tDisc">&#8369;0.00</b>
+                </div>
+                <div class="row fee-row">
+                    <label for="fee">Delivery fee <span class="muted">(optional)</span></label>
+                    <input id="fee" class="input input-sm fee-input" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" />
+                </div>
+                <div class="row" id="rowFee" hidden><span>Delivery fee</span><b id="tFee">&#8369;0.00</b></div>
+                <div class="row total"><span>Total</span><b id="tTotal">&#8369;0.00</b></div>
+
+                <div class="pay-label">Payment method</div>
+                <div class="seg three" id="paySeg">
+                    <button type="button" data-pay="Cash" class="active"><span class="material-symbols-outlined">payments</span>Cash</button>
+                    <button type="button" data-pay="GCash"><span class="material-symbols-outlined">smartphone</span>GCash</button>
+                    <button type="button" data-pay="Online Bank"><span class="material-symbols-outlined">account_balance</span>Online bank</button>
+                </div>
+
+                <div id="bankWrap" class="bank-wrap" hidden>
+                    <label for="bank" class="cash-label">Bank name</label>
+                    <input id="bank" class="input" list="bankList" maxlength="60" placeholder="BDO, BPI, Metrobank..." autocomplete="off" />
+                    <datalist id="bankList">
+                        @foreach (var b in Const.BankSuggestions)
+                        {
+                            <option value="@b"></option>
+                        }
+                    </datalist>
+                </div>
+
+                <div id="cashWrap">
+                    <label class="cash-label" for="cash">Cash received</label>
+                    <input id="cash" class="input cash-input" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" />
+                    <div class="quick">
+                        <button type="button" data-amt="50">&#8369;50</button>
+                        <button type="button" data-amt="100">&#8369;100</button>
+                        <button type="button" data-amt="200">&#8369;200</button>
+                        <button type="button" data-amt="500">&#8369;500</button>
+                        <button type="button" data-amt="1000">&#8369;1000</button>
+                        <button type="button" data-amt="exact" class="exact">Exact</button>
+                    </div>
+                    <div class="row change"><span>Change</span><b id="tChange">-</b></div>
+                </div>
+                <p id="noCashNote" class="pay-note" hidden></p>
+
+                <button type="button" id="payBtn" class="btn btn-primary btn-lg btn-block" disabled><span class="material-symbols-outlined">print</span>Complete Order &amp; Print Receipt</button>
+            </div>
+        </aside>
+    </div>
+
+    <button type="button" id="cartFab" class="cart-fab" aria-label="View current order">
+        <span class="material-symbols-outlined">shopping_cart</span>
+        <span class="fab-text">View order (<b id="fabCount">0</b>)</span>
+        <b id="fabTotal">&#8369;0.00</b>
+    </button>
+
+    <div id="receiptModal" class="modal">
+        <div class="modal-box receipt-box">
+            <div id="receiptBody"></div>
+            <div class="modal-actions">
+                <button type="button" id="printBtn" class="btn btn-primary"><span class="material-symbols-outlined">print</span>Print receipt</button>
+                <button type="button" id="closeReceipt" class="btn"><span class="material-symbols-outlined">add</span>New order</button>
+            </div>
+        </div>
+    </div>
+    <div id="toast" class="toast"></div>
+
+    <script>
+        var POS = {
+            menuUrl: '@Url.Action("Menu", "Pos")',
+            checkoutUrl: '@Url.Action("Checkout", "Pos")'
+        };
+    </script>
+    <script src="~/js/pos.js" asp-append-version="true"></script>
+</body>
+</html>

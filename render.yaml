@@ -1,0 +1,28 @@
+# Optional Render Blueprint: Render > New > Blueprint > pick this repository.
+# It creates the PostgreSQL database and the Docker web service and wires them together.
+databases:
+  - name: chicksndrip-db
+    plan: free
+    region: singapore
+    databaseName: chicksndrip
+    user: chicksndrip
+
+services:
+  - type: web
+    name: chicksndrip
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /healthz
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: chicksndrip-db
+          property: connectionString
+      - key: ADMIN_PASSWORD
+        generateValue: true
+      - key: CASHIER_PASSWORD
+        generateValue: true
+      - key: APP_TIMEZONE
+        value: Asia/Manila
